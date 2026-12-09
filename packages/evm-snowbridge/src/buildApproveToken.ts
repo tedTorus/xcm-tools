@@ -1,4 +1,4 @@
-import { assertEvmAddress, assertHasId, findAssetInfoOrThrow } from '@paraspell/sdk-core'
+import { assertEvmAddress, assertHasId, findAssetInfoOrThrow, UnsupportedOperationError } from '@paraspell/sdk-core'
 import { IERC20_ABI } from '@snowbridge/base-types'
 import { bridgeInfoFor } from '@snowbridge/registry'
 import type { TransactionSerializableEIP1559 } from 'viem'
@@ -11,6 +11,10 @@ export const buildApproveToken = (
 ): TransactionSerializableEIP1559 => {
   const asset = findAssetInfoOrThrow('Ethereum', { symbol })
   assertHasId(asset)
+
+  if (asset.assetId === '0x0000000000000000000000000000000000000000' || asset.isNative) {
+    throw new UnsupportedOperationError('Cannot build approve transaction for native ETH.')
+  }
 
   const {
     environment: { gatewayContract }

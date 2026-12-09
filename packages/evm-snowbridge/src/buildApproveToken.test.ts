@@ -1,4 +1,4 @@
-import { findAssetInfoOrThrow, InvalidAddressError, type TAssetInfo } from '@paraspell/sdk-core'
+import { findAssetInfoOrThrow, InvalidAddressError, UnsupportedOperationError, type TAssetInfo } from '@paraspell/sdk-core'
 import type { BridgeInfo } from '@snowbridge/base-types'
 import { bridgeInfoFor } from '@snowbridge/registry'
 import { encodeFunctionData } from 'viem'
@@ -71,5 +71,16 @@ describe('buildApproveToken', () => {
     })
 
     expect(() => buildApproveToken('WETH', 1n)).toThrow(InvalidAddressError)
+  })
+
+  it('throws UnsupportedOperationError for native ETH', () => {
+    vi.mocked(findAssetInfoOrThrow).mockReturnValue({
+      symbol: 'ETH',
+      decimals: 18,
+      existentialDeposit: '1000',
+      assetId: '0x0000000000000000000000000000000000000000',
+      location: { parents: 0, interior: 'Here' }
+    })
+    expect(() => buildApproveToken('ETH', 1n)).toThrow(UnsupportedOperationError)
   })
 })
